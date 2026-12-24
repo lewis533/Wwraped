@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sarafina Wrapped 2026</title>
+<meta name="claude:search" content="A year-end recap for a friend, shown as tap-through story slides with bold shapes, playful stats, a quick question and a final thank-you card.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;900&family=DM+Sans:wght@500;700&display=swap">
+<style>
+/* layout: one full-height story card; progress bars on top, giant poster type, moving shapes behind */
+:root{color-scheme:dark;--bg:#0d0b14;--a:#d4ff3f;--b:#6a2cff;--fg:#fff}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:500 18px/1.5 "DM Sans",system-ui,sans-serif;display:flex;justify-content:center}
+#card{position:relative;width:100%;max-width:440px;height:100%;min-height:560px;overflow:hidden;background:var(--b);color:var(--fg);user-select:none;-webkit-user-select:none;cursor:pointer}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#bars{position:absolute;top:12px;left:16px;right:16px;display:flex;gap:4px;z-index:2}
+#bars i{flex:1;height:4px;border-radius:4px;background:#ffffff55;overflow:hidden}
+#bars b{display:block;height:100%;width:0;background:#fff}
+#slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:60px max(24px,env(safe-area-inset-right,0px)) 80px max(24px,env(safe-area-inset-left,0px))}
+#slide>*{margin:0;animation:up .6s cubic-bezier(.2,1.4,.4,1) both}
+#slide>:nth-child(2){animation-delay:.25s}#slide>:nth-child(3){animation-delay:.6s}#slide>:nth-child(4){animation-delay:.9s}
+@keyframes up{from{transform:translateY(50px);opacity:0}}
+h1{font:900 clamp(2.2rem,11vw,3.3rem)/1.02 Unbounded,system-ui,sans-serif;overflow-wrap:anywhere}
+.huge{font:900 clamp(6rem,36vw,10rem)/.9 Unbounded,system-ui,sans-serif}
+.tag{align-self:flex-start;background:#0d0b14;color:#fff;padding:6px 14px;border-radius:30px;font-weight:700}
+ol{padding:0;list-style:none}
+li{display:flex;gap:14px;align-items:baseline;font-weight:700;font-size:1.3rem;padding:8px 0;border-bottom:3px solid currentColor}
+li span{font:900 1.6rem Unbounded,sans-serif}
+button{font:700 1.05rem "DM Sans",sans-serif;background:#0d0b14;color:#fff;border:0;border-radius:40px;padding:15px 22px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#nav{position:absolute;bottom:14px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:2}
+#nav button{padding:8px 16px;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){#slide>*{animation:none}}
+body{margin:0}
+</style>
+</head>
+<body>
+<div id="card"><canvas id="c" aria-hidden="true"></canvas><div id="bars"></div><div id="slide" aria-live="polite"></div>
+<div id="nav"><button id="back">Back</button><button id="next">Next</button></div></div>
+<script>
+const $=s=>document.querySelector(s),card=$('#card'),cv=$('#c'),g=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let name='Sarafina',i=0,p=0,held=false,pick='';
+function read(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(h)name=h.replace(/-/g,' ').slice(0,16)}
+read();
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S=[
+['#6a2cff','#fff','#d4ff3f','rings',()=>`<p class="tag">2026 is almost over</p><h1>${esc(name)}, I made you a Wrapped</h1><p>Yes, you. Tap.</p>`],
+['#ff4d2e','#fff','#ffd23f','wave',()=>`<h1>Typing? Us? No.</h1><p>Texting is too much work, so we just send VNs. Almost every day.</p>`],
+['#d4ff3f','#14102b','#6a2cff','wave',()=>`<p class="tag">For the record</p><h1>I like your VNs</h1><p>Like, a lot. I actually enjoy listening to them.</p>`],
+['#ff8ad8','#2b0b3a','#fff','blobs',()=>`<p class="tag">Quick quiz</p><h1>What did I enjoy listening to this year?</h1><p>${['Lectures','Music','Your VNs'].map(o=>`<button data-o="${o}">${o}</button> `).join('')}</p>`],
+['#0f7a5c','#fff','#d4ff3f','rings',()=>pick==='Your VNs'?`<h1>Correct 😂</h1><p>You already know.</p>`:`<h1>${pick?pick+'? Be serious.':'Come on.'}</h1><p>It's your VNs.</p>`],
+['#ffd23f','#14102b','#ff4d2e','burst',()=>`<p class="tag">Best coursemate 2026</p><h1>You save me a seat</h1><p>And not just any seat. A good one.</p><p>Very important during CATs. For... academic reasons 👀</p>`],
+['#14102b','#fff','#6a2cff','stars',()=>`<h1>Okay, no jokes for a sec</h1><p>I really enjoy talking to you. We talk almost all the time and I still like it.</p><p>I'm glad we ended up doing ETE together.</p><p><button data-again>Play it again</button></p>`]];
+$('#bars').innerHTML=S.map(()=>'<i><b></b></i>').join('');
+const fills=[...document.querySelectorAll('#bars b')];
+function show(n){i=Math.max(0,Math.min(S.length-1,n));p=0;const s=S[i];card.style.background=s[0];card.style.color=s[1];$('#slide').innerHTML=s[4]();fills.forEach((f,k)=>f.style.width=k<i?'100%':'0');$('#back').hidden=false;$('#back').style.visibility=i?'visible':'hidden';$('#next').style.visibility=i<S.length-1?'visible':'hidden'}
+$('#back').onclick=e=>{e.stopPropagation();show(i-1)};$('#next').onclick=e=>{e.stopPropagation();show(i+1)};
+let downAt=0;
+card.onpointerdown=()=>{held=true;downAt=Date.now()};
+addEventListener('pointerup',()=>held=false);addEventListener('pointercancel',()=>held=false);
+card.onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.o){pick=b.dataset.o;show(i+1)}else if('again'in b.dataset){pick='';show(0)}return}
+if(Date.now()-downAt>350)return;const r=card.getBoundingClientRect();show(i+(e.clientX-r.left<r.width/3?-1:1))};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+addEventListener('hashchange',()=>{read();show(0)});
+let W,H,last=0,t=0;
+function size(){W=cv.width=cv.clientWidth;H=cv.height=cv.clientHeight}addEventListener('resize',size);size();
+function frame(ms){const dt=Math.min(ms-last,60)/1000;last=ms;if(!calm)t+=dt;
+if(!held&&!calm&&i!==3&&i<S.length-1){p+=dt/7;fills[i].style.width=Math.min(p,1)*100+'%';if(p>=1)show(i+1)}else if(i===S.length-1)fills[i].style.width='100%';
+const [,, c,kind]=S[i];g.clearRect(0,0,W,H);g.fillStyle=g.strokeStyle=c;
+if(kind==='rings'){g.globalAlpha=.35;g.lineWidth=18;for(let k=0;k<7;k++){g.beginPath();g.arc(W,H*.86,(k*55+t*30)%385,0,7);g.stroke()}}
+if(kind==='burst'){g.globalAlpha=.3;g.save();g.translate(W*.85,H*.2);g.rotate(t/5);for(let k=0;k<16;k++){g.rotate(Math.PI/8);g.beginPath();g.moveTo(0,0);g.lineTo(H,-35);g.lineTo(H,35);g.fill()}g.restore()}
+if(kind==='blocks'){g.globalAlpha=.22;for(let k=0;k<9;k++){g.save();g.translate(k*137%W,(k*193+t*45)%(H+100)-50);g.rotate(t+k);g.fillRect(-28,-28,56,56);g.restore()}}
+if(kind==='wave'){g.globalAlpha=.35;for(let x=12,k=0;x<W;x+=16,k++){const h=14+Math.abs(Math.sin(k*.7+t*3)*Math.sin(k*.23+t))*90;g.fillRect(x,H*.84-h/2,8,h)}}
+if(kind==='blobs'){g.globalAlpha=.4;for(let k=0;k<5;k++){g.beginPath();g.arc(W/2+Math.sin(t*.6+k*2)*W*.5,H/2+Math.cos(t*.45+k*3)*H*.45,45+k*14,0,7);g.fill()}}
+if(kind==='stars'){for(let k=0;k<70;k++){g.globalAlpha=.3+.3*Math.sin(t*2+k);g.fillStyle='#fff';g.fillRect(k*97%W,(k*149-t*12%H+H)%H,3,3)}}
+g.globalAlpha=1;requestAnimationFrame(frame)}
+show(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
